@@ -5,7 +5,7 @@
     <property name="button_layout" type="string" value="O|HMC"/>
     <property name="title_alignment" type="string" value="center"/>
     <property name="title_font" type="string" value="Noto Sans Bold 10"/>
-    <property name="use_compositing" type="bool" value="true"/>
+    <property name="use_compositing" type="bool" value="false"/>
     <property name="frame_opacity" type="int" value="96"/>
     <property name="inactive_opacity" type="int" value="94"/>
     <property name="show_dock_shadow" type="bool" value="true"/>

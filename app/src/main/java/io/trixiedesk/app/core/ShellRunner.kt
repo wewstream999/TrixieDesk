@@ -30,6 +30,8 @@ object ShellRunner {
             append(" TRIXIEDESK_GPU_DRIVER=").append(prefs.selectedDriver.id)
             append(" TRIXIEDESK_TU_NOCONFORM=").append(if (prefs.tuNoConform) "1" else "0")
             append(" TRIXIEDESK_TU_SYSMEM=").append(if (prefs.tuSysmem) "1" else "0")
+            append(" TRIXIEDESK_TU_WSI_SW=").append(if (prefs.tuWsiSw) "1" else "0")
+            append(" TRIXIEDESK_TURNIP_OVERLAY=").append(if (prefs.tuOverlay) "1" else "0")
             append(" TRIXIEDESK_PAN_DEBUG=").append(prefs.panDebugMode.id)
             append(" TRIXIEDESK_THEME_MODE=").append(prefs.win11Style.id)
             append(" TRIXIEDESK_TASKBAR_ALIGN=").append(prefs.taskbarAlign.id)

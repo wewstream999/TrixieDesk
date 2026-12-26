@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DesktopWindows
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RocketLaunch
@@ -31,6 +33,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.trixiedesk.app.core.CompanionApp
 import io.trixiedesk.app.model.AppLanguage
 import io.trixiedesk.app.model.MainUiState
 import io.trixiedesk.app.ui.components.MetricPill
@@ -56,6 +60,7 @@ fun HomeScreen(
     onOpenDesktop: () -> Unit,
     onOpenSetup: () -> Unit,
     onOpenConsole: () -> Unit,
+    onInstallCompanion: (CompanionApp) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isAr = state.prefs.language == AppLanguage.AR
@@ -252,38 +257,125 @@ fun HomeScreen(
             }
         }
 
-        // Friendly reminder card when Termux / Termux:X11 are missing
-        if (!state.hardware.termuxInstalled || !state.hardware.termuxX11Installed) {
-            item {
-                Card(
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = if (isAr) "متطلبات التشغيل بدون روت" else "Rootless Requirements",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        val missing = buildList {
-                            if (!state.hardware.termuxInstalled) add("Termux")
-                            if (!state.hardware.termuxX11Installed) add("Termux:X11")
-                        }.joinToString(" + ")
-                        Text(
-                            text = if (isAr) {
-                                "لم يتم العثور على $missing على جهازك. ثبّتهما من GitHub/F-Droid ثم عد واضغط تشغيل، وسيتم تجهيز كل شيء تلقائياً."
-                            } else {
-                                "$missing was not detected on this device. Install from GitHub or F-Droid, then return to launch Debian 13."
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.9f)
-                        )
+        // Built-in one-tap installer for Termux & Termux:X11
+        item {
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (state.hardware.termuxInstalled && state.hardware.termuxX11Installed) {
+                        MaterialTheme.colorScheme.surfaceContainerLow
+                    } else {
+                        MaterialTheme.colorScheme.secondaryContainer
                     }
+                )
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = if (isAr) "محرك Termux و Termux:X11 المدمج" else "Built-in Termux & X11 Setup",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = if (isAr) {
+                            "حمّل وثبّت Termux و Termux:X11 الرسميين مباشرة من داخل التطبيق بضغطة واحدة."
+                        } else {
+                            "Download and install official Termux and Termux:X11 releases directly from inside the app."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    CompanionRow(
+                        app = CompanionApp.TERMUX,
+                        installed = state.hardware.termuxInstalled,
+                        downloading = state.downloadingCompanion == CompanionApp.TERMUX.id,
+                        progress = state.companionProgress[CompanionApp.TERMUX.id] ?: 0f,
+                        isArabic = isAr,
+                        onInstall = { onInstallCompanion(CompanionApp.TERMUX) }
+                    )
+
+                    CompanionRow(
+                        app = CompanionApp.TERMUX_X11,
+                        installed = state.hardware.termuxX11Installed,
+                        downloading = state.downloadingCompanion == CompanionApp.TERMUX_X11.id,
+                        progress = state.companionProgress[CompanionApp.TERMUX_X11.id] ?: 0f,
+                        isArabic = isAr,
+                        onInstall = { onInstallCompanion(CompanionApp.TERMUX_X11) }
+                    )
                 }
             }
         }
 
         item { Spacer(modifier = Modifier.height(12.dp)) }
+    }
+}
+
+@Composable
+private fun CompanionRow(
+    app: CompanionApp,
+    installed: Boolean,
+    downloading: Boolean,
+    progress: Float,
+    isArabic: Boolean,
+    onInstall: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (isArabic) app.titleAr else app.titleEn,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = if (installed) {
+                            if (isArabic) "مثبّت وجاهز ✓ (${app.version})" else "Installed & ready ✓ (${app.version})"
+                        } else {
+                            if (isArabic) "الإصدار الرسمي ${app.version}" else "Official release ${app.version}"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (installed) {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.tertiary
+                    )
+                } else {
+                    FilledTonalButton(
+                        onClick = onInstall,
+                        enabled = !downloading,
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        Icon(Icons.Rounded.Download, null, Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            if (downloading) {
+                                "${(progress * 100).toInt()}%"
+                            } else {
+                                if (isArabic) "تثبيت" else "Install"
+                            }
+                        )
+                    }
+                }
+            }
+            if (downloading) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
     }
 }

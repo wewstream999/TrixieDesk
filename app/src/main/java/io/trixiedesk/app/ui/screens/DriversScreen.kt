@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -49,8 +50,11 @@ fun DriversScreen(
     onSelectDriver: (GpuDriver) -> Unit,
     onToggleNoConform: (Boolean) -> Unit,
     onToggleSysmem: (Boolean) -> Unit,
+    onToggleWsiSw: (Boolean) -> Unit,
+    onToggleOverlay: (Boolean) -> Unit,
     onSelectPanDebug: (PanDebugMode) -> Unit,
     onApplyDriver: () -> Unit,
+    onVerifyDriver: () -> Unit,
     onCopyCommand: () -> Unit,
     onRefreshProbe: () -> Unit,
     modifier: Modifier = Modifier
@@ -235,6 +239,18 @@ fun DriversScreen(
                             checked = state.prefs.tuSysmem,
                             onCheckedChange = onToggleSysmem
                         )
+                        ToggleRow(
+                            title = "MESA_VK_WSI_DEBUG=sw",
+                            subtitle = if (isAr) "موصى به داخل PRoot لضمان توافق العرض مع Termux:X11" else "Recommended inside PRoot for stable Termux:X11 presentation",
+                            checked = state.prefs.tuWsiSw,
+                            onCheckedChange = onToggleWsiSw
+                        )
+                        ToggleRow(
+                            title = if (isAr) "تحديث Turnip 27.0 الإضافي" else "Turnip 27.0 Overlay",
+                            subtitle = if (isAr) "يثبّت أحدث بناء Turnip (2026-11-29) فوق حزمة Mesa الأساسية" else "Installs latest standalone Turnip (2026-11-29) over base Mesa",
+                            checked = state.prefs.tuOverlay,
+                            onCheckedChange = onToggleOverlay
+                        )
                     }
                 }
             }
@@ -265,28 +281,41 @@ fun DriversScreen(
             }
         }
 
-        // Apply & Copy buttons
+        // Apply, Verify & Copy buttons
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Button(
-                    onClick = onApplyDriver,
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(vertical = 14.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (isAr) "تطبيق التعريف" else "Apply Driver")
+                    Button(
+                        onClick = onApplyDriver,
+                        shape = RoundedCornerShape(18.dp),
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(vertical = 14.dp)
+                    ) {
+                        Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(if (isAr) "تثبيت وتطبيق التعريف" else "Install & Apply Driver")
+                    }
+                    FilledTonalButton(
+                        onClick = onCopyCommand,
+                        shape = RoundedCornerShape(18.dp),
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)
+                    ) {
+                        Icon(Icons.Rounded.ContentCopy, null, Modifier.size(18.dp))
+                    }
                 }
+
                 FilledTonalButton(
-                    onClick = onCopyCommand,
+                    onClick = onVerifyDriver,
                     shape = RoundedCornerShape(18.dp),
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(vertical = 13.dp)
                 ) {
-                    Icon(Icons.Rounded.ContentCopy, null, Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Verified, null, Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(if (isAr) "فحص التعريف النشط (vulkaninfo / glxinfo)" else "Verify Active Driver (vulkaninfo / glxinfo)")
                 }
             }
         }

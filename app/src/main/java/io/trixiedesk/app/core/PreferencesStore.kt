@@ -29,6 +29,8 @@ class PreferencesStore(private val context: Context) {
         val GPU_DRIVER = stringPreferencesKey("gpu_driver")
         val TU_NOCONFORM = booleanPreferencesKey("tu_noconform")
         val TU_SYSMEM = booleanPreferencesKey("tu_sysmem")
+        val TU_WSI_SW = booleanPreferencesKey("tu_wsi_sw")
+        val TU_OVERLAY = booleanPreferencesKey("tu_overlay")
         val PAN_DEBUG = stringPreferencesKey("pan_debug")
         val WIN11_STYLE = stringPreferencesKey("win11_style")
         val TASKBAR_ALIGN = stringPreferencesKey("taskbar_align")
@@ -45,6 +47,8 @@ class PreferencesStore(private val context: Context) {
             selectedDriver = enumOrDefault(p[Keys.GPU_DRIVER], GpuDriver.TURNIP),
             tuNoConform = p[Keys.TU_NOCONFORM] ?: true,
             tuSysmem = p[Keys.TU_SYSMEM] ?: false,
+            tuWsiSw = p[Keys.TU_WSI_SW] ?: true,
+            tuOverlay = p[Keys.TU_OVERLAY] ?: false,
             panDebugMode = enumOrDefault(p[Keys.PAN_DEBUG], PanDebugMode.DEFAULT),
             win11Style = enumOrDefault(p[Keys.WIN11_STYLE], Win11Style.DARK),
             taskbarAlign = enumOrDefault(p[Keys.TASKBAR_ALIGN], TaskbarAlign.CENTER),
@@ -63,6 +67,8 @@ class PreferencesStore(private val context: Context) {
                 selectedDriver = enumOrDefault(p[Keys.GPU_DRIVER], GpuDriver.TURNIP),
                 tuNoConform = p[Keys.TU_NOCONFORM] ?: true,
                 tuSysmem = p[Keys.TU_SYSMEM] ?: false,
+                tuWsiSw = p[Keys.TU_WSI_SW] ?: true,
+                tuOverlay = p[Keys.TU_OVERLAY] ?: false,
                 panDebugMode = enumOrDefault(p[Keys.PAN_DEBUG], PanDebugMode.DEFAULT),
                 win11Style = enumOrDefault(p[Keys.WIN11_STYLE], Win11Style.DARK),
                 taskbarAlign = enumOrDefault(p[Keys.TASKBAR_ALIGN], TaskbarAlign.CENTER),
@@ -77,6 +83,8 @@ class PreferencesStore(private val context: Context) {
             p[Keys.GPU_DRIVER] = next.selectedDriver.name
             p[Keys.TU_NOCONFORM] = next.tuNoConform
             p[Keys.TU_SYSMEM] = next.tuSysmem
+            p[Keys.TU_WSI_SW] = next.tuWsiSw
+            p[Keys.TU_OVERLAY] = next.tuOverlay
             p[Keys.PAN_DEBUG] = next.panDebugMode.name
             p[Keys.WIN11_STYLE] = next.win11Style.name
             p[Keys.TASKBAR_ALIGN] = next.taskbarAlign.name

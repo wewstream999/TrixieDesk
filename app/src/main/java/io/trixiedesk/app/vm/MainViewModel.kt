@@ -3,6 +3,8 @@ package io.trixiedesk.app.vm
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.trixiedesk.app.core.CompanionApp
+import io.trixiedesk.app.core.CompanionInstaller
 import io.trixiedesk.app.core.HardwareProbe
 import io.trixiedesk.app.core.PreferencesStore
 import io.trixiedesk.app.core.ScriptAssets
@@ -97,6 +99,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { store.update { it.copy(tuSysmem = enabled) } }
     }
 
+    fun setTuWsiSw(enabled: Boolean) {
+        viewModelScope.launch { store.update { it.copy(tuWsiSw = enabled) } }
+    }
+
+    fun setTuOverlay(enabled: Boolean) {
+        viewModelScope.launch { store.update { it.copy(tuOverlay = enabled) } }
+    }
+
     fun setPanDebugMode(mode: PanDebugMode) {
         viewModelScope.launch { store.update { it.copy(panDebugMode = mode) } }
     }
@@ -182,6 +192,78 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         ShellRunner.copyToClipboard(getApplication(), "TrixieDesk GPU Command", cmd)
         appendLog("Copied GPU setup command: $cmd")
         showSnack(if (state.prefs.language == AppLanguage.AR) "تم نسخ أمر تعريف الكرت" else "GPU setup command copied")
+    }
+
+    fun installCompanion(app: CompanionApp) {
+        val ctx = getApplication<Application>()
+        val isAr = _uiState.value.prefs.language == AppLanguage.AR
+
+        if (!CompanionInstaller.canRequestPackageInstalls(ctx)) {
+            appendLog("Requesting 'Install unknown apps' permission for ${app.titleEn}...")
+            showSnack(
+                if (isAr) "فعّل خيار السماح بتثبيت التطبيقات ثم أعد الضغط"
+                else "Enable 'Install unknown apps' then tap again"
+            )
+            CompanionInstaller.openInstallPermissionSettings(ctx)
+            return
+        }
+
+        if (_uiState.value.downloadingCompanion != null) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    downloadingCompanion = app.id,
+                    companionProgress = it.companionProgress + (app.id to 0.02f)
+                )
+            }
+            appendLog("Downloading ${app.titleEn} (${app.version}) from official GitHub Release...")
+
+            val result = CompanionInstaller.downloadAndInstall(ctx, app) { pct ->
+                _uiState.update { st ->
+                    st.copy(companionProgress = st.companionProgress + (app.id to pct))
+                }
+            }
+
+            result.onSuccess { file ->
+                appendLog("Downloaded ${file.name} — opening Android package installer.")
+                showSnack(
+                    if (isAr) "اكتمل التحميل! اضغط تثبيت لـ ${app.titleAr}"
+                    else "Download complete — confirm install for ${app.titleEn}"
+                )
+            }.onFailure { err ->
+                appendLog("Download failed for ${app.titleEn}: ${err.message}", isError = true)
+                showSnack(
+                    if (isAr) "فشل تحميل ${app.titleAr}: ${err.message}"
+                    else "Download failed: ${err.message}"
+                )
+            }
+
+            _uiState.update { it.copy(downloadingCompanion = null) }
+            refreshHardware()
+        }
+    }
+
+    fun runDriverDiagnostics() {
+        val state = _uiState.value
+        val ctx = getApplication<Application>()
+        val isAr = state.prefs.language == AppLanguage.AR
+        val launched = ShellRunner.launchInTermux(
+            context = ctx,
+            scriptsRoot = state.scriptsDirectory,
+            scriptName = "verify_gpu.sh",
+            prefs = state.prefs
+        )
+        val cmd = ShellRunner.buildReadableCommand(state.scriptsDirectory, "verify_gpu.sh", state.prefs)
+        appendLog("$ $cmd")
+        if (launched) {
+            showSnack(if (isAr) "جاري فحص التعريفات في Termux..." else "Running GPU diagnostics in Termux...")
+        } else {
+            showSnack(
+                if (isAr) "تم نسخ أمر فحص التعريفات للحافظة"
+                else "Copied GPU diagnostics command to clipboard"
+            )
+        }
     }
 
     fun setTerminalVisible(visible: Boolean) {

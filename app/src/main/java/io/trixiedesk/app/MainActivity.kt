@@ -157,6 +157,7 @@ private fun TrixieDeskRoot(vm: MainViewModel = viewModel()) {
                     onOpenDesktop = { activeTab = AppTab.DESKTOP },
                     onOpenSetup = { activeTab = AppTab.SETUP },
                     onOpenConsole = { vm.setTerminalVisible(true) },
+                    onInstallCompanion = vm::installCompanion,
                     modifier = contentModifier
                 )
                 AppTab.DRIVERS -> DriversScreen(
@@ -164,8 +165,11 @@ private fun TrixieDeskRoot(vm: MainViewModel = viewModel()) {
                     onSelectDriver = vm::selectDriver,
                     onToggleNoConform = vm::setTuNoConform,
                     onToggleSysmem = vm::setTuSysmem,
+                    onToggleWsiSw = vm::setTuWsiSw,
+                    onToggleOverlay = vm::setTuOverlay,
                     onSelectPanDebug = vm::setPanDebugMode,
                     onApplyDriver = { vm.runStep("gpu") },
+                    onVerifyDriver = vm::runDriverDiagnostics,
                     onCopyCommand = vm::copyCurrentDriverCommand,
                     onRefreshProbe = vm::refreshHardware,
                     modifier = contentModifier

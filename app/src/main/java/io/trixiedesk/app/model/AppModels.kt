@@ -110,6 +110,8 @@ data class TrixiePreferences(
     val selectedDriver: GpuDriver = GpuDriver.TURNIP,
     val tuNoConform: Boolean = true,
     val tuSysmem: Boolean = false,
+    val tuWsiSw: Boolean = true,
+    val tuOverlay: Boolean = false,
     val panDebugMode: PanDebugMode = PanDebugMode.DEFAULT,
     val win11Style: Win11Style = Win11Style.DARK,
     val taskbarAlign: TaskbarAlign = TaskbarAlign.CENTER,
@@ -126,7 +128,9 @@ data class MainUiState(
     val logs: List<LogEntry> = emptyList(),
     val showTerminalSheet: Boolean = false,
     val snackMessage: String? = null,
-    val scriptsDirectory: String = ""
+    val scriptsDirectory: String = "",
+    val downloadingCompanion: String? = null,
+    val companionProgress: Map<String, Float> = emptyMap()
 )
 
 fun defaultInstallSteps(): List<InstallStep> = listOf(
