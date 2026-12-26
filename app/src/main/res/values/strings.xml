@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">TrixieDesk</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_drivers">Drivers</string>
+    <string name="nav_desktop">Desktop</string>
+    <string name="nav_setup">Setup</string>
+    <string name="nav_settings">Settings</string>
+</resources>

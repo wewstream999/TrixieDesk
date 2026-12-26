@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">تريكسي ديسك</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_drivers">التعريفات</string>
+    <string name="nav_desktop">سطح المكتب</string>
+    <string name="nav_setup">التثبيت</string>
+    <string name="nav_settings">الإعدادات</string>
+</resources>
